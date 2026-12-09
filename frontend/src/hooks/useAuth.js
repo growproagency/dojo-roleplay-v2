@@ -55,6 +55,13 @@ export const useAuth = () => {
     clear();
   };
 
+  // First password for an account created from an invite email. Keeps the
+  // session so the invite can be accepted right after.
+  const setInitialPassword = async (password) => {
+    const { error } = await supabase.auth.updateUser({ password, data: { needs_password: false } });
+    if (error) throw error;
+  };
+
   const cancelPasswordRecovery = async () => {
     await supabase.auth.signOut();
     clear();
@@ -74,6 +81,7 @@ export const useAuth = () => {
     signOut,
     resetPassword,
     updatePassword,
+    setInitialPassword,
     cancelPasswordRecovery,
     isLoggedIn: !!user,
     role: profile?.role ?? null,

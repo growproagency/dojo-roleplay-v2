@@ -14,3 +14,10 @@ export function useAcceptInvite() {
     mutationFn: ({ token, data }) => invitesApi.accept(token, data),
   });
 }
+
+// Emails the invitee a fresh sign-in link (sent by Supabase through Resend).
+export function useSendInviteAccessLink() {
+  return useMutation({
+    mutationFn: (token) => invitesApi.sendAccessLink(token),
+  });
+}

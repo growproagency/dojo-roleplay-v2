@@ -1,0 +1,174 @@
+{
+  "name": "DRP - Payment Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "starter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-256, 80],
+      "id": "183439ca-856f-4b32-a1cd-34bfd16162fb",
+      "name": "Starter",
+      "webhookId": "eff88795-e394-4f0b-815c-4a3b5fc46d2d"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [-256, -144],
+      "id": "e8103932-3387-4b66-b7aa-d9e355a288fa",
+      "name": "Team",
+      "webhookId": "0e22999b-bdd2-4dec-af6a-105509705716"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ff3be153-4a76-4793-a63f-3672d538ffc2",
+              "name": "fullName",
+              "value": "={{ $json.body.customData.full_name || $json.body.full_name }}",
+              "type": "string"
+            },
+            {
+              "id": "57d4d7c2-81a7-496e-9f04-39e35ab3e83b",
+              "name": "email",
+              "value": "={{ $json.body.customData.email || $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "790d0c69-ee00-47c0-9a56-ef9f9db60ad6",
+              "name": "phone",
+              "value": "={{ $json.body.customData.phone || $json.body.phone || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "34a22381-8e98-45c1-aa22-cc0dff315b18",
+              "name": "schoolName",
+              "value": "={{ $json.body.customData.school || $json.body.company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "2eb9d76b-5258-4540-b088-491edb7c7ed3",
+              "name": "plan",
+              "value": "={{ $json.webhookUrl.split('/').pop() }}",
+              "type": "string"
+            },
+            {
+              "id": "894deb98-d5fa-4871-8cd3-d3f8e13b3bea",
+              "name": "highLevelContactId",
+              "value": "={{ $json.body.contact_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ff2738c2-470d-48c1-9960-dc583c528a16",
+              "name": "paymentId",
+              "value": "={{ $json.body.order.orderId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, -48],
+      "id": "c94b4c60-e31f-4ca6-8fbc-6e657c1e0b78",
+      "name": "Client Info"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dojo-roleplay-v2-production-backend.onrender.com/api/automation/highlevel/payment-completed",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ schoolName: $json.schoolName, fullName: $json.fullName, email: $json.email, phone: $json.phone, plan: $json.plan, paymentId: $json.paymentId, highLevelContactId: $json.highLevelContactId }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [224, -48],
+      "id": "14be5baf-ecd7-4ca9-bf8c-dbb1049a9fe9",
+      "name": "Payment Completed",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "DRP automation secret (production)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "customersuccess@growproagency.com",
+        "subject": "=DRP payment automation failed: {{ $('Client Info').item.json.email }}",
+        "emailType": "text",
+        "message": "=The Dojo Roleplay payment automation failed after 3 attempts. The customer has paid but did not get their access email.\n\nEmail: {{ $('Client Info').item.json.email }}\nSchool: {{ $('Client Info').item.json.schoolName }}\nPlan: {{ $('Client Info').item.json.plan }}\nPayment ID: {{ $('Client Info').item.json.paymentId }}\n\nError: {{ JSON.stringify($json.error || $json) }}\n\nRe-run this execution once fixed. The backend processes each payment ID once, so a re-run is safe.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [496, 96],
+      "id": "9b3f6d1e-2c4a-4f7e-9a51-6d2e8c0b7a13",
+      "name": "Alert: automation failed",
+      "webhookId": "4cb53b45-825c-46ab-a5f0-ac77c635b68d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jLZm6DNDDDJ8eIOv",
+          "name": "Customer Success Email"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## DRP payment processing\nHighLevel order -> this workflow -> backend. The backend creates the school + invite and Supabase emails the access link through Resend. No link passes through n8n.\n\n- Plan comes from the webhook path (/starter, /team).\n- Secret lives in the Header Auth credential (name: x-automation-secret), never in this workflow.\n\nStaging URL: https://dojo-roleplay-v2-backend.onrender.com/api/automation/highlevel/payment-completed",
+        "height": 260,
+        "width": 460
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-816, -576],
+      "typeVersion": 1,
+      "id": "ba083950-002c-42b6-95e1-0507512104cb",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Starter": {
+      "main": [[{ "node": "Client Info", "type": "main", "index": 0 }]]
+    },
+    "Team": {
+      "main": [[{ "node": "Client Info", "type": "main", "index": 0 }]]
+    },
+    "Client Info": {
+      "main": [[{ "node": "Payment Completed", "type": "main", "index": 0 }]]
+    },
+    "Payment Completed": {
+      "main": [
+        [],
+        [{ "node": "Alert: automation failed", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": []
+}

@@ -129,6 +129,7 @@ CREATE TABLE IF NOT EXISTS automation_events (
   error_message TEXT,
   school_id     INTEGER REFERENCES schools(id) ON DELETE SET NULL,
   invite_id     INTEGER REFERENCES school_invites(id) ON DELETE SET NULL,
+  attempts      INTEGER NOT NULL DEFAULT 1,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -399,7 +400,7 @@ CREATE INDEX IF NOT EXISTS idx_scorecards_call_id      ON scorecards(call_id);
 CREATE INDEX IF NOT EXISTS idx_school_invites_token    ON school_invites(token);
 CREATE INDEX IF NOT EXISTS idx_custom_scenarios_school ON custom_scenarios(school_id);
 CREATE INDEX IF NOT EXISTS idx_automation_events_source_created ON automation_events(source, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_automation_events_external ON automation_events(source, external_id) WHERE external_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_automation_events_external ON automation_events(source, external_id) WHERE external_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_system_events_created ON system_events(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_system_events_status_created ON system_events(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_system_events_school_created ON system_events(school_id, created_at DESC);
@@ -640,3 +641,43 @@ GRANT EXECUTE ON FUNCTION public.leaderboard_aggregates(integer, text, text, tim
 -- Monthly reports are calculated on demand; no report snapshots are stored.
 ALTER TABLE public.schools ADD COLUMN IF NOT EXISTS reporting_timezone text NOT NULL DEFAULT 'UTC';
 COMMENT ON COLUMN public.schools.reporting_timezone IS 'IANA timezone used for monthly DRP report boundaries; managed by school admins.';
+
+-- HighLevel payment idempotency (migration 039)
+-- Returns the event id and 'claimed', or 'processed' / 'busy' with a null id.
+-- 'busy' means another call is working on it (claimed under five minutes ago).
+CREATE OR REPLACE FUNCTION claim_automation_event(
+  p_source TEXT, p_event_type TEXT, p_external_id TEXT, p_payload JSONB
+)
+RETURNS TABLE (event_id INTEGER, outcome TEXT)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  claimed_id INTEGER;
+  current_status TEXT;
+BEGIN
+  INSERT INTO automation_events (source, event_type, external_id, payload, status)
+  VALUES (p_source, p_event_type, p_external_id, COALESCE(p_payload, '{}'::jsonb), 'received')
+  ON CONFLICT (source, external_id) WHERE external_id IS NOT NULL DO UPDATE
+    SET status = 'received',
+        attempts = automation_events.attempts + 1,
+        payload = EXCLUDED.payload,
+        error_message = NULL,
+        updated_at = NOW()
+    WHERE automation_events.status = 'failed'
+       OR (automation_events.status = 'received' AND automation_events.updated_at < NOW() - INTERVAL '5 minutes')
+  RETURNING id INTO claimed_id;
+
+  IF claimed_id IS NOT NULL THEN
+    RETURN QUERY SELECT claimed_id, 'claimed'::TEXT;
+    RETURN;
+  END IF;
+
+  SELECT status INTO current_status FROM automation_events
+  WHERE source = p_source AND external_id = p_external_id;
+
+  RETURN QUERY SELECT NULL::INTEGER,
+    CASE WHEN current_status = 'processed' THEN 'processed' ELSE 'busy' END;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION claim_automation_event(TEXT, TEXT, TEXT, JSONB) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION claim_automation_event(TEXT, TEXT, TEXT, JSONB) TO service_role;

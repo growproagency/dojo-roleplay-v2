@@ -38,6 +38,20 @@ export async function insertAutomationEvent(fields) {
   return toAutomationEvent(data);
 }
 
+// Returns { eventId, outcome } where outcome is 'claimed', 'processed' or
+// 'busy'. See claim_automation_event (migration 039).
+export async function claimAutomationEvent({ source, eventType, externalId, payload }) {
+  const { data, error } = await supabase.rpc('claim_automation_event', {
+    p_source: source,
+    p_event_type: eventType,
+    p_external_id: externalId,
+    p_payload: payload ?? {},
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return { eventId: row?.event_id ?? null, outcome: row?.outcome ?? 'busy' };
+}
+
 export async function updateAutomationEvent(id, fields) {
   const row = {};
   if (fields.status !== undefined) row.status = fields.status;
