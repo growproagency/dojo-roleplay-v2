@@ -312,7 +312,7 @@ export default function DashboardLayout({ children, title }) {
           <div className="mx-4 h-5 w-px bg-border" />
           <h1 className="truncate text-sm font-semibold text-foreground">{headerTitle}</h1>
           <div className="ml-auto flex items-center gap-2 text-muted-foreground">
-            <Button variant="ghost" size="sm" className="gap-2" onClick={() => setSupportOpen(true)}>
+            <Button variant="ghost" size="sm" className="gap-2" data-tour="support" onClick={() => setSupportOpen(true)}>
               <Headphones className="h-4 w-4" />
               Support
             </Button>
@@ -341,7 +341,7 @@ export default function DashboardLayout({ children, title }) {
           </Sheet>
           <span className="text-sm font-medium">{headerTitle}</span>
           <div className="flex w-20 items-center justify-end gap-1 text-muted-foreground">
-            <Button variant="ghost" size="icon-sm" aria-label="Open support" onClick={() => setSupportOpen(true)}>
+            <Button variant="ghost" size="icon-sm" aria-label="Open support" data-tour="support" onClick={() => setSupportOpen(true)}>
               <Headphones className="h-4 w-4" />
             </Button>
             <Switch aria-label="Toggle dark mode" checked={darkMode} onCheckedChange={setDarkMode} />
