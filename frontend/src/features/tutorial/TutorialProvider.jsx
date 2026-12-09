@@ -18,19 +18,38 @@ export function replayTutorial() {
   window.dispatchEvent(new Event(REPLAY_EVENT));
 }
 
-export function TutorialProvider() {
+// The tour's state, for other first-visit prompts that must not open over it.
+// pending: still loading, or the tour is about to start or is running.
+// neverStarted: an eligible user who has no tour progress yet (a new user).
+export function useNewUserTourStatus() {
   const { user, profile, isGlobalAdmin, recoveryMode } = useAuth();
+  const eligible = Boolean(user && profile?.schoolId && !isGlobalAdmin && !recoveryMode);
+  const query = useTutorialProgress(NEW_USER_TOUR_KEY, NEW_USER_TOUR_VERSION, { enabled: eligible });
+  const progress = query.data;
+  return {
+    eligible,
+    progress,
+    isSuccess: query.isSuccess,
+    pending: eligible && (!query.isSuccess || !progress || progress.status === 'in_progress'),
+    neverStarted: eligible && query.isSuccess && !progress,
+  };
+}
+
+// The first visible match, so a target hidden at this screen size is skipped.
+function findVisibleTarget(selector) {
+  return [...document.querySelectorAll(selector)].find((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  }) ?? null;
+}
+
+export function TutorialProvider() {
   const location = useLocation();
   const navigate = useNavigate();
   const [active, setActive] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [targetRect, setTargetRect] = useState(null);
-  const eligible = Boolean(user && profile?.schoolId && !isGlobalAdmin && !recoveryMode);
-  const { data: progress, isSuccess } = useTutorialProgress(
-    NEW_USER_TOUR_KEY,
-    NEW_USER_TOUR_VERSION,
-    { enabled: eligible },
-  );
+  const { eligible, progress, isSuccess } = useNewUserTourStatus();
   const { mutate: saveProgress } = useSaveTutorialProgress(NEW_USER_TOUR_KEY, NEW_USER_TOUR_VERSION);
   const step = newUserTourSteps[stepIndex];
 
@@ -73,7 +92,7 @@ export function TutorialProvider() {
     let frame;
     let attempts = 0;
     const locate = () => {
-      const element = document.querySelector(step.target);
+      const element = findVisibleTarget(step.target);
       if (!element && attempts++ < 20) {
         frame = window.requestAnimationFrame(locate);
         return;
@@ -145,7 +164,9 @@ function TutorialOverlay({ step, stepIndex, targetRect, onBack, onNext, onSkip, 
   const cardStyle = getCardStyle(targetRect);
 
   return (
-    <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    // pointer-events-auto: a modal dialog elsewhere disables clicks on <body>;
+    // the tour must stay usable regardless.
+    <div className="pointer-events-auto fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
       <div className="absolute inset-0 bg-black/55 backdrop-blur-[1px]" />
       {targetRect && (
         <div

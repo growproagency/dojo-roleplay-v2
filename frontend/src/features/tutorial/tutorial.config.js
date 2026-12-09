@@ -44,6 +44,13 @@ export const newUserTourSteps = [
     content: 'Call History is where you can revisit completed sessions, scores, transcripts, and coaching feedback.',
   },
   {
+    id: 'support',
+    route: '/practice',
+    target: '[data-tour="support"]',
+    title: 'Help is one click away',
+    content: 'Questions or something not working? Select Support to send our team a request without leaving Dojo Roleplay.',
+  },
+  {
     id: 'finish',
     route: '/practice',
     title: 'You are ready to practice',

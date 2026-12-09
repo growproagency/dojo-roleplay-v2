@@ -9,17 +9,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from './ui/dialog';
+import { useNewUserTourStatus } from '../features/tutorial/TutorialProvider';
 
 const ANNOUNCEMENT_VERSION = 1;
 
+// Announces Support to users who were here before it shipped. Never opens
+// while the new-user tour is due or running (a modal here would block the
+// tour); new users learn about Support in the tour instead.
 export function SupportAnnouncement({ userId, onOpenSupport }) {
   const [open, setOpen] = useState(false);
   const storageKey = `dojo:support-announcement:${ANNOUNCEMENT_VERSION}:${userId}`;
+  const tour = useNewUserTourStatus();
 
   useEffect(() => {
     if (!userId || window.localStorage.getItem(storageKey)) return;
+    if (tour.neverStarted) {
+      window.localStorage.setItem(storageKey, 'covered-by-tour');
+      return;
+    }
+    if (tour.pending) return;
     setOpen(true);
-  }, [storageKey, userId]);
+  }, [storageKey, userId, tour.neverStarted, tour.pending]);
 
   const dismiss = () => {
     window.localStorage.setItem(storageKey, 'seen');
