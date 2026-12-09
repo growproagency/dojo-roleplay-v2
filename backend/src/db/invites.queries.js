@@ -72,6 +72,22 @@ export async function findOpenInviteBySchoolAndEmail(schoolId, email) {
   return toInvite(data);
 }
 
+export async function findOpenSchoolAdminInviteByEmail(email) {
+  const { data, error } = await supabase
+    .from('school_invites')
+    .select(INVITE_COLS)
+    .not('school_id', 'is', null)
+    .eq('role', 'school_admin')
+    .eq('email', email)
+    .is('accepted_at', null)
+    .is('revoked_at', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return toInvite(data);
+}
+
 export async function findOpenPlatformInviteByEmail(email) {
   const { data, error } = await supabase
     .from('school_invites')

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  Supabase Auth > Email Templates > "Invite user"
+  Subject: You're in - set up your AI Dojo Roleplay account
+  Sent through the project's custom SMTP (Resend). {{ .ConfirmationURL }} signs
+  the buyer in and lands on /invite/<token>, where they set a password and join.
+  The dashboard preview shows the {{ }} tags raw; real emails fill them in.
+  Logo is served from frontend/public/email/ai-dojo-logo-email.png.
+-->
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>Welcome to AI Dojo Roleplay</title>
+  <style>
+    @media only screen and (max-width: 620px) {
+      .container { width: 100% !important; }
+      .px { padding-left: 24px !important; padding-right: 24px !important; }
+      .h1 { font-size: 28px !important; line-height: 34px !important; }
+      .btn a { display: block !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#eef2f7;-webkit-text-size-adjust:100%;">
+  <div style="display:none;font-size:1px;color:#eef2f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">You're officially in. Set your password and get your team practicing today.</div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef2f7;">
+    <tr><td align="center" style="padding:32px 12px;">
+      <table role="presentation" class="container" width="600" cellspacing="0" cellpadding="0" border="0" style="width:600px;max-width:600px;">
+
+        <!-- Header -->
+        <tr><td align="center" bgcolor="#02081a" style="background-color:#02081a;border-radius:14px 14px 0 0;padding:36px 24px 28px;">
+          <img src="https://dojoroleplay.app/email/ai-dojo-logo-email.png" width="168" height="174" alt="AI Dojo Roleplay" style="display:block;border:0;outline:none;width:168px;height:174px;">
+        </td></tr>
+        <tr><td bgcolor="#1d9bf0" style="background-color:#1d9bf0;height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
+
+        <!-- Hero -->
+        <tr><td class="px" bgcolor="#ffffff" style="background-color:#ffffff;padding:40px 48px 8px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0 0 12px;color:#0b84e3;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">You're officially in</p>
+          <h1 class="h1" style="margin:0 0 16px;color:#02081a;font-size:32px;line-height:38px;font-weight:800;letter-spacing:-0.5px;">Welcome to the dojo, {{ if .Data.full_name }}{{ .Data.full_name }}{{ else }}coach{{ end }}.</h1>
+          <p style="margin:0 0 28px;color:#475569;font-size:16px;line-height:26px;">Your team now has an AI sparring partner for the conversations that matter most inside your school. More reps, real feedback, no scheduling required.</p>
+
+          <table role="presentation" class="btn" cellspacing="0" cellpadding="0" border="0">
+            <tr><td align="center" bgcolor="#0b84e3" style="background-color:#0b84e3;border-radius:10px;">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 32px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;border-radius:10px;">Set up my account &rarr;</a>
+            </td></tr>
+          </table>
+
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 0;">
+            <tr><td bgcolor="#f1f6fc" style="background-color:#f1f6fc;border-radius:10px;padding:14px 18px;font-family:Arial,Helvetica,sans-serif;">
+              <p style="margin:0;color:#64748b;font-size:12px;letter-spacing:1px;text-transform:uppercase;">Your login email</p>
+              <p style="margin:4px 0 0;color:#02081a;font-size:15px;font-weight:bold;word-break:break-all;">{{ .Email }}</p>
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <!-- What you can practice -->
+        <tr><td class="px" bgcolor="#ffffff" style="background-color:#ffffff;padding:32px 48px 8px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0 0 14px;color:#02081a;font-size:13px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">5 conversations to master</p>
+          <p style="margin:0;line-height:38px;">
+            <span style="display:inline-block;margin:0 6px 0 0;padding:0 14px;line-height:30px;border-radius:999px;background-color:#e6f3fe;color:#075ea3;font-size:13px;font-weight:bold;white-space:nowrap;">Appointment Setting</span>
+            <span style="display:inline-block;margin:0 6px 0 0;padding:0 14px;line-height:30px;border-radius:999px;background-color:#e6f3fe;color:#075ea3;font-size:13px;font-weight:bold;white-space:nowrap;">Enrollments</span>
+            <span style="display:inline-block;margin:0 6px 0 0;padding:0 14px;line-height:30px;border-radius:999px;background-color:#e6f3fe;color:#075ea3;font-size:13px;font-weight:bold;white-space:nowrap;">Upgrades</span>
+            <span style="display:inline-block;margin:0 6px 0 0;padding:0 14px;line-height:30px;border-radius:999px;background-color:#e6f3fe;color:#075ea3;font-size:13px;font-weight:bold;white-space:nowrap;">Renewals</span>
+            <span style="display:inline-block;margin:0 6px 0 0;padding:0 14px;line-height:30px;border-radius:999px;background-color:#e6f3fe;color:#075ea3;font-size:13px;font-weight:bold;white-space:nowrap;">Cancellations</span>
+          </p>
+        </td></tr>
+
+        <!-- Steps -->
+        <tr><td class="px" bgcolor="#ffffff" style="background-color:#ffffff;padding:28px 48px 8px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0 0 16px;color:#02081a;font-size:13px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;">Get started in 5 steps</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+              <td width="40" valign="top" style="padding:0 0 16px;"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:#02081a;color:#4fc3ff;font-size:13px;font-weight:bold;text-align:center;">1</div></td>
+              <td valign="top" style="padding:3px 0 16px;color:#334155;font-size:15px;line-height:22px;"><strong style="color:#02081a;">Set your password</strong> using the button above and join your school.</td>
+            </tr>
+            <tr>
+              <td width="40" valign="top" style="padding:0 0 16px;"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:#02081a;color:#4fc3ff;font-size:13px;font-weight:bold;text-align:center;">2</div></td>
+              <td valign="top" style="padding:3px 0 16px;color:#334155;font-size:15px;line-height:22px;"><strong style="color:#02081a;">Complete your Account</strong> with your info and phone number.</td>
+            </tr>
+            <tr>
+              <td width="40" valign="top" style="padding:0 0 16px;"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:#02081a;color:#4fc3ff;font-size:13px;font-weight:bold;text-align:center;">3</div></td>
+              <td valign="top" style="padding:3px 0 16px;color:#334155;font-size:15px;line-height:22px;"><strong style="color:#02081a;">Add your team</strong> from the Members page.</td>
+            </tr>
+            <tr>
+              <td width="40" valign="top" style="padding:0 0 16px;"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:#02081a;color:#4fc3ff;font-size:13px;font-weight:bold;text-align:center;">4</div></td>
+              <td valign="top" style="padding:3px 0 16px;color:#334155;font-size:15px;line-height:22px;"><strong style="color:#02081a;">Call the roleplay number</strong>, pick a conversation and a difficulty: Easy, Medium or Hard.</td>
+            </tr>
+            <tr>
+              <td width="40" valign="top" style="padding:0 0 8px;"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background-color:#02081a;color:#4fc3ff;font-size:13px;font-weight:bold;text-align:center;">5</div></td>
+              <td valign="top" style="padding:3px 0 8px;color:#334155;font-size:15px;line-height:22px;"><strong style="color:#02081a;">Review the scorecard.</strong> The AI scores every call against the SOP it was trained on.</td>
+            </tr>
+          </table>
+        </td></tr>
+
+        <!-- Coach's tip -->
+        <tr><td class="px" bgcolor="#ffffff" style="background-color:#ffffff;padding:20px 48px 8px;font-family:Arial,Helvetica,sans-serif;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+            <tr><td bgcolor="#02081a" style="background-color:#02081a;border-radius:12px;padding:22px 24px;border-left:4px solid #1d9bf0;">
+              <p style="margin:0 0 8px;color:#4fc3ff;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Coach's tip</p>
+              <p style="margin:0;color:#e2e8f0;font-size:15px;line-height:24px;">Start with <strong style="color:#ffffff;">Appointment Setting</strong>. When your team books more appointments, you create more chances to enroll students. Then move on to Enrollments, Cancellations, Upgrades and Renewals.</p>
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <!-- Closing -->
+        <tr><td class="px" bgcolor="#ffffff" style="background-color:#ffffff;padding:24px 48px 40px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0 0 16px;color:#475569;font-size:15px;line-height:24px;">This isn't meant to replace live roleplay with your team. It gives them more reps without you running every practice session yourself.</p>
+          <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:24px;">Questions? Email <a href="mailto:customersuccess@growproagency.com" style="color:#0b84e3;font-weight:bold;text-decoration:none;">customersuccess@growproagency.com</a> and we'll help you get set up.</p>
+          <p style="margin:0;color:#02081a;font-size:15px;line-height:24px;">Excited for your team to start training,<br><strong>The Grow Pro Team</strong></p>
+        </td></tr>
+
+        <!-- Fallback link -->
+        <tr><td class="px" bgcolor="#f8fafc" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 48px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0;color:#64748b;font-size:12px;line-height:18px;">Button not working? Copy this link into your browser. It's personal to you and works once. If it has expired, open it anyway and choose <strong>"Email me a sign-in link"</strong>.</p>
+          <p style="margin:8px 0 0;font-size:11px;line-height:17px;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#0b84e3;">{{ .ConfirmationURL }}</a></p>
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td align="center" bgcolor="#02081a" style="background-color:#02081a;border-radius:0 0 14px 14px;padding:22px 24px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0;color:#4fc3ff;font-size:11px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;">More reps. Better conversations.</p>
+          <p style="margin:8px 0 0;color:#7c8aa5;font-size:11px;line-height:17px;">AI Dojo Roleplay &middot; Powered by Grow Pro Agency<br>You received this because an AI Dojo Roleplay account was purchased for this email.</p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

@@ -35,6 +35,7 @@ const STATUS_MAP = {
   VAPI_NOT_CONFIGURED: 503,
   RECORDING_UNAVAILABLE: 404,
   VAPI_RECORDING_FAILED: 502,
+  AUTOMATION_BUSY: 409,
 };
 
 const MESSAGE_MAP = {
@@ -54,6 +55,7 @@ const MESSAGE_MAP = {
   VAPI_NOT_CONFIGURED: 'Call recording playback is not configured.',
   RECORDING_UNAVAILABLE: 'This call recording is not available.',
   VAPI_RECORDING_FAILED: 'The call recording could not be loaded. Please try again.',
+  AUTOMATION_BUSY: 'This payment is already being processed. Retry in a few minutes.',
 };
 
 export const errorHandler = (err, req, res, _next) => {

@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { useInvitePreview, useAcceptInvite } from '../hooks/useInvite';
-import { useQueryClient } from '@tanstack/react-query';
+import { useInvitePreview, useAcceptInvite, useSendInviteAccessLink } from '../hooks/useInvite';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../store/auth.store';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { Loader2, Mail, School, CheckCircle2, XCircle, Clock, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { TermsLink } from '../components/TermsLink';
@@ -42,11 +44,18 @@ export function InviteAcceptPage() {
   const { token } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { user, initialized } = useAuth();
+  const { user, initialized, setInitialPassword } = useAuth();
   const setProfile = useAuthStore((s) => s.setProfile);
 
   const { data: invite, isLoading: inviteLoading, error: inviteError } = useInvitePreview(token);
   const acceptMutation = useAcceptInvite();
+  const sendLinkMutation = useSendInviteAccessLink();
+  const passwordMutation = useMutation({ mutationFn: setInitialPassword });
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  // Supabase puts error_code=otp_expired in the URL when an email link is stale.
+  const [linkExpired] = useState(() =>
+    typeof window !== 'undefined' && /error_code=otp_expired|error=access_denied/.test(window.location.hash));
 
   const [settling, setSettling] = useState(() => {
     return typeof window !== 'undefined' && !!sessionStorage.getItem(PENDING_INVITE_KEY);
@@ -109,6 +118,28 @@ export function InviteAcceptPage() {
     });
   };
 
+  // Accounts created from an invite email have no password until set here.
+  const needsPassword = user?.user_metadata?.needs_password === true;
+
+  const handleSetPasswordAndAccept = (event) => {
+    event.preventDefault();
+    if (password !== confirmPassword) {
+      toast.error('Passwords do not match');
+      return;
+    }
+    passwordMutation.mutate(password, {
+      onSuccess: handleAccept,
+      onError: (err) => toast.error(err.message || 'Failed to set password'),
+    });
+  };
+
+  const handleSendLink = () => {
+    sendLinkMutation.mutate(token, {
+      onSuccess: () => toast.success(`Check ${invite.email} for your sign-in link.`),
+      onError: (err) => toast.error(err.message || 'Failed to send the email'),
+    });
+  };
+
   return (
     <CenteredCard>
       <CardHeader className="text-center pb-3">
@@ -146,6 +177,12 @@ export function InviteAcceptPage() {
 
         {!user ? (
           <div className="space-y-3">
+            {linkExpired && (
+              <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/20 text-sm text-center">
+                <p className="font-medium">That sign-in link has expired.</p>
+                <p className="text-muted-foreground mt-1">Send yourself a new one below.</p>
+              </div>
+            )}
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20 text-sm text-center">
               <p className="font-medium">New here? No worries!</p>
               <p className="text-muted-foreground mt-1">
@@ -158,6 +195,10 @@ export function InviteAcceptPage() {
               navigate('/login');
             }} className="w-full" size="lg">
               Create account & join
+            </Button>
+            <Button onClick={handleSendLink} disabled={sendLinkMutation.isPending} variant="outline" className="w-full gap-2">
+              {sendLinkMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+              Email me a sign-in link
             </Button>
             <p className="text-xs text-muted-foreground text-center">
               Already have an account?{' '}
@@ -181,6 +222,24 @@ export function InviteAcceptPage() {
               </p>
             </div>
           </div>
+        ) : needsPassword ? (
+          <form onSubmit={handleSetPasswordAndAccept} className="space-y-3">
+            <p className="text-sm text-muted-foreground">Create a password to finish setting up your account.</p>
+            <div className="space-y-2">
+              <Label htmlFor="invite-password">Password</Label>
+              <Input id="invite-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+                minLength={6} autoComplete="new-password" required autoFocus />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="invite-confirm-password">Confirm password</Label>
+              <Input id="invite-confirm-password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                minLength={6} autoComplete="new-password" required />
+            </div>
+            <Button type="submit" disabled={passwordMutation.isPending || acceptMutation.isPending} className="w-full gap-2" size="lg">
+              {(passwordMutation.isPending || acceptMutation.isPending) ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+              Set password & join
+            </Button>
+          </form>
         ) : (
           <Button onClick={handleAccept} disabled={acceptMutation.isPending} className="w-full gap-2" size="lg">
             {acceptMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}

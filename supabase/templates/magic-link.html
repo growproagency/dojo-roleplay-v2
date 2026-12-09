@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  Supabase Auth > Email Templates > "Magic link"
+  Subject: Your AI Dojo Roleplay sign-in link
+  Sent through Resend to an existing account: after a purchase, or when someone
+  asks for a new link on the invite page. Lands on /invite/<token>.
+  The dashboard preview shows the {{ }} tags raw; real emails fill them in.
+-->
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>Your AI Dojo Roleplay sign-in link</title>
+  <style>
+    @media only screen and (max-width: 620px) {
+      .container { width: 100% !important; }
+      .px { padding-left: 24px !important; padding-right: 24px !important; }
+      .h1 { font-size: 26px !important; line-height: 32px !important; }
+      .btn a { display: block !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#eef2f7;-webkit-text-size-adjust:100%;">
+  <div style="display:none;font-size:1px;color:#eef2f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Your one-time sign-in link for AI Dojo Roleplay.</div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef2f7;">
+    <tr><td align="center" style="padding:32px 12px;">
+      <table role="presentation" class="container" width="560" cellspacing="0" cellpadding="0" border="0" style="width:560px;max-width:560px;">
+
+        <!-- Header -->
+        <tr><td align="center" bgcolor="#02081a" style="background-color:#02081a;border-radius:14px 14px 0 0;padding:28px 24px 22px;">
+          <img src="https://dojoroleplay.app/email/ai-dojo-logo-email.png" width="116" height="120" alt="AI Dojo Roleplay" style="display:block;border:0;outline:none;width:116px;height:120px;">
+        </td></tr>
+        <tr><td bgcolor="#1d9bf0" style="background-color:#1d9bf0;height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
+
+        <!-- Body -->
+        <tr><td class="px" bgcolor="#ffffff" style="background-color:#ffffff;padding:40px 48px 36px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0 0 12px;color:#0b84e3;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">Sign-in link</p>
+          <h1 class="h1" style="margin:0 0 16px;color:#02081a;font-size:28px;line-height:34px;font-weight:800;letter-spacing:-0.5px;">Back to the dojo, {{ if .Data.full_name }}{{ .Data.full_name }}{{ else }}coach{{ end }}.</h1>
+          <p style="margin:0 0 28px;color:#475569;font-size:16px;line-height:26px;">Tap the button below to sign in to AI Dojo Roleplay and finish joining your school. No password needed for this one.</p>
+
+          <table role="presentation" class="btn" cellspacing="0" cellpadding="0" border="0">
+            <tr><td align="center" bgcolor="#0b84e3" style="background-color:#0b84e3;border-radius:10px;">
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 32px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;text-decoration:none;border-radius:10px;">Sign in &rarr;</a>
+            </td></tr>
+          </table>
+
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:28px 0 0;">
+            <tr><td bgcolor="#f1f6fc" style="background-color:#f1f6fc;border-radius:10px;padding:14px 18px;font-family:Arial,Helvetica,sans-serif;">
+              <p style="margin:0;color:#475569;font-size:13px;line-height:20px;">&#128274; This link works once and expires soon. If you didn't ask for it, you can safely ignore this email.</p>
+            </td></tr>
+          </table>
+
+          <p style="margin:28px 0 0;color:#475569;font-size:15px;line-height:24px;">Need help? Email <a href="mailto:customersuccess@growproagency.com" style="color:#0b84e3;font-weight:bold;text-decoration:none;">customersuccess@growproagency.com</a>.<br><span style="color:#02081a;"><strong>The Grow Pro Team</strong></span></p>
+        </td></tr>
+
+        <!-- Fallback link -->
+        <tr><td class="px" bgcolor="#f8fafc" style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 48px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0;color:#64748b;font-size:12px;line-height:18px;">Button not working? Copy this link into your browser:</p>
+          <p style="margin:8px 0 0;font-size:11px;line-height:17px;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#0b84e3;">{{ .ConfirmationURL }}</a></p>
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td align="center" bgcolor="#02081a" style="background-color:#02081a;border-radius:0 0 14px 14px;padding:20px 24px;font-family:Arial,Helvetica,sans-serif;">
+          <p style="margin:0;color:#4fc3ff;font-size:11px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;">More reps. Better conversations.</p>
+          <p style="margin:8px 0 0;color:#7c8aa5;font-size:11px;line-height:17px;">AI Dojo Roleplay &middot; Powered by Grow Pro Agency</p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
